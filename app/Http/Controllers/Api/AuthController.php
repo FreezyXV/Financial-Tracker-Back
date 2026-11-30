@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Services\DefaultCategories;
+use App\Support\ApiTokens;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules\Password;
@@ -25,7 +26,7 @@ class AuthController extends Controller
 
         return response()->json([
             'user' => $user->fresh(),
-            'token' => $user->createToken('api-token')->plainTextToken,
+            'token' => ApiTokens::issueAppToken($user)->plainTextToken,
         ], 201);
     }
 
@@ -43,7 +44,7 @@ class AuthController extends Controller
 
         return response()->json([
             'user' => $user,
-            'token' => $user->createToken('api-token')->plainTextToken,
+            'token' => ApiTokens::issueAppToken($user)->plainTextToken,
         ]);
     }
 

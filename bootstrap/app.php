@@ -15,6 +15,16 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware) {
         // API en Bearer token : pas de redirection vers une page de login.
         $middleware->api(append: [\App\Http\Middleware\CompressResponse::class]);
+        $middleware->alias([
+            'abilities' => \Laravel\Sanctum\Http\Middleware\CheckAbilities::class,
+            'ability' => \Laravel\Sanctum\Http\Middleware\CheckForAnyAbility::class,
+        ]);
+        // Contrôle des capacités avant la résolution des modèles : un jeton non autorisé
+        // reçoit 403 sans apprendre si la ressource existe (pas de 404 révélateur).
+        $middleware->prependToPriorityList(
+            before: \Illuminate\Routing\Middleware\SubstituteBindings::class,
+            prepend: \Laravel\Sanctum\Http\Middleware\CheckAbilities::class,
+        );
         $middleware->redirectGuestsTo(fn (Request $request) => $request->is('api/*') ? null : '/');
     })
     ->withExceptions(function (Exceptions $exceptions) {

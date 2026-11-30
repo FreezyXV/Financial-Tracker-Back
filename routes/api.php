@@ -9,11 +9,13 @@ use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\GoalController;
 use App\Http\Controllers\Api\HealthController;
 use App\Http\Controllers\Api\InsightController;
+use App\Http\Controllers\Api\JarvisController;
 use App\Http\Controllers\Api\OnboardingController;
 use App\Http\Controllers\Api\OperationController;
 use App\Http\Controllers\Api\RecurringController;
 use App\Http\Controllers\Api\RuleController;
 use App\Http\Controllers\Api\TransactionController;
+use App\Support\ApiTokens;
 use Illuminate\Support\Facades\Route;
 
 // Diagnostic de déploiement (aucun secret exposé)
@@ -25,8 +27,13 @@ Route::middleware('throttle:10,1')->group(function () {
     Route::post('/login', [AuthController::class, 'login']);
 });
 
-// Authentifié (Bearer token Sanctum)
-Route::middleware('auth:sanctum')->group(function () {
+// Assistant Jarvis : lecture seule d'agrégats, jeton à capacité « jarvis:read »
+Route::middleware(['auth:sanctum', 'abilities:'.ApiTokens::JARVIS_READ])->group(function () {
+    Route::get('/jarvis/snapshot', [JarvisController::class, 'snapshot']);
+});
+
+// Application (Bearer token Sanctum à capacité « app » ; les anciens jetons « * » restent valides)
+Route::middleware(['auth:sanctum', 'abilities:'.ApiTokens::APP])->group(function () {
     Route::get('/me', [AuthController::class, 'me']);
     Route::put('/me', [AuthController::class, 'update']);
     Route::delete('/me', [AuthController::class, 'destroy']);

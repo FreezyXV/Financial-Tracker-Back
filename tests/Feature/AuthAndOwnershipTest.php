@@ -28,7 +28,7 @@ class AuthAndOwnershipTest extends TestCase
     {
         $user = User::factory()->create(['password' => 'secret123']);
         Account::create(['user_id' => $user->id, 'name' => 'A', 'type' => 'checking']);
-        Sanctum::actingAs($user);
+        Sanctum::actingAs($user, ['app']);
 
         $this->deleteJson('/api/me', ['password' => 'wrong'])->assertStatus(422);
         $this->deleteJson('/api/me', ['password' => 'secret123'])->assertOk();
@@ -51,7 +51,7 @@ class AuthAndOwnershipTest extends TestCase
     {
         $owner = User::factory()->create();
         $account = Account::create(['user_id' => $owner->id, 'name' => 'Secret', 'type' => 'checking']);
-        Sanctum::actingAs(User::factory()->create());
+        Sanctum::actingAs(User::factory()->create(), ['app']);
 
         $this->getJson("/api/accounts/{$account->id}")->assertNotFound();
         $this->deleteJson("/api/accounts/{$account->id}")->assertNotFound();

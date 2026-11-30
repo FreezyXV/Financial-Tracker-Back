@@ -47,7 +47,15 @@ return [
     |
     */
 
+    // Laissé à null volontairement : une valeur globale écraserait la date d'expiration propre
+    // à chaque jeton (30 jours pour l'application, 90 jours pour Jarvis). Voir App\Support\ApiTokens.
     'expiration' => null,
+
+    // Durée de vie des jetons émis à la connexion et à l'inscription (jours).
+    'app_token_ttl_days' => (int) env('SANCTUM_TOKEN_TTL_DAYS', 30),
+
+    // Durée de vie des jetons en lecture seule de l'assistant Jarvis (jours).
+    'jarvis_token_ttl_days' => (int) env('JARVIS_TOKEN_TTL_DAYS', 90),
 
     /*
     |--------------------------------------------------------------------------

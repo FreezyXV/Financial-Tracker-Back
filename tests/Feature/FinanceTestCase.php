@@ -20,7 +20,7 @@ abstract class FinanceTestCase extends TestCase
         parent::setUp();
         $this->user = User::factory()->create(['savings_rate_target' => 20, 'large_transaction_threshold' => 500]);
         DefaultCategories::seed($this->user);
-        Sanctum::actingAs($this->user);
+        Sanctum::actingAs($this->user, ['app']);
     }
 
     protected function account(array $attrs = []): Account

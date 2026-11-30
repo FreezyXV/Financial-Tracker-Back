@@ -36,7 +36,7 @@ class OnboardingTest extends TestCase
     public function test_onboarding_builds_a_personal_workspace(): void
     {
         $user = User::factory()->create();
-        Sanctum::actingAs($user);
+        Sanctum::actingAs($user, ['app']);
 
         $res = $this->postJson('/api/onboarding', $this->payload())->assertOk();
         $user->refresh();
@@ -71,7 +71,7 @@ class OnboardingTest extends TestCase
 
     public function test_preview_estimates_tax_bracket_and_cushion(): void
     {
-        Sanctum::actingAs(User::factory()->create());
+        Sanctum::actingAs(User::factory()->create(), ['app']);
         $this->postJson('/api/onboarding/preview', ['profile' => ['household' => 'single', 'monthly_income' => 3500, 'employment' => 'cdi', 'housing_cost' => 900, 'variable_spending' => 1100]])
             ->assertOk()->assertJson(['emergency_months' => 3, 'emergency_target' => 6000, 'tax_parts' => 1, 'tmi' => 30]);
     }
@@ -85,14 +85,14 @@ class OnboardingTest extends TestCase
 
     public function test_user_without_profile_is_invited_to_onboard(): void
     {
-        Sanctum::actingAs(User::factory()->create());
+        Sanctum::actingAs(User::factory()->create(), ['app']);
         $this->getJson('/api/recommendations')->assertOk()->assertJsonPath('0.id', 'onboarding');
         $this->postJson('/api/onboarding/skip')->assertOk()->assertJsonPath('profile.skipped', true);
     }
 
     public function test_invalid_answers_are_rejected(): void
     {
-        Sanctum::actingAs(User::factory()->create());
+        Sanctum::actingAs(User::factory()->create(), ['app']);
         $this->postJson('/api/onboarding', ['profile' => ['employment' => 'astronaut']])->assertStatus(422);
     }
 }
